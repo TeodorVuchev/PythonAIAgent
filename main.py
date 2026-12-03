@@ -24,14 +24,14 @@ def main():
 
     #Reading from file the OpenRouter API Key
     load_dotenv()
-    api_key = os.environ.get("OPENROUTER_API_KEY")
+    api_key = os.environ.get("AISERVICE_API_KEY")
     if api_key is None:
         raise RuntimeError("The provided env variable was not found")
 
     # Establishing Client Connection
-    client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
+    client = OpenAI(base_url="https://api.groq.com/openai/v1", api_key=api_key)
 
-    for i in range(20):
+    for i in range(10):
         # Asking ChatBot based on Call Argument
         if chatbot_request(client, messages, args):
             return
@@ -45,7 +45,7 @@ def main():
 def chatbot_request(client: OpenAI, messages: list[dict[str,str]], args: argparse.Namespace) -> bool:
     # Making a request towards any free model
     response = client.chat.completions.create(
-        model="openrouter/free",
+        model="openai/gpt-oss-120b",
         messages=messages,
         tools=available_functions,
     )

@@ -11,6 +11,9 @@ class Calculator:
             "*": lambda a, b: a * b,
             "/": lambda a, b: a / b,
         }
+        # Define operator precedence: higher number means higher precedence.
+        # Multiplication and division have higher precedence than addition and subtraction.
+        # Corrected precedence values: + and - have lower precedence (1), * and / have higher (2).
         self.precedence: dict[str, int] = {
             "+": 1,
             "-": 1,
