@@ -19,7 +19,7 @@ schema_get_file_content = {
     },
 }
 
-def get_file_content(working_directory: str, file_path: str) -> tuple[str,bool]:
+def get_file_content(working_directory: str, file_path: str) -> str:
     
     try:
         full_working_dir_path: str = os.path.abspath(working_directory)
@@ -27,13 +27,13 @@ def get_file_content(working_directory: str, file_path: str) -> tuple[str,bool]:
         valid_target_dir = os.path.commonpath([full_working_dir_path, target_path]) == full_working_dir_path
 
         if not valid_target_dir:
-            return (f'Error: Cannot read "{file_path}" as it is outside the permitted working directory',True)
+            return f'Error: Cannot read "{file_path}" as it is outside the permitted working directory'
         if not os.path.exists(target_path):
-            return (f'Error: "{target_path}" does not exist',True)
+            return f'Error: "{target_path}" does not exist'
         if not os.path.isfile(target_path):
-            return (f'Error: File not found or is not a regular file: "{file_path}"',True)
+            return f'Error: File not found or is not a regular file: "{file_path}"'
         
-        return (file_content(target_path, file_path),False)
+        return file_content(target_path, file_path)
 
     except Exception as e:
         return (f"Error: {e}", True)
@@ -41,7 +41,7 @@ def get_file_content(working_directory: str, file_path: str) -> tuple[str,bool]:
 def file_content(full_dir: str, file_path: str) -> str:
     file = open(full_dir)
     contents = file.read(MAX_CHARS)
-    if file.read(1) == "":
+    if file.read(1) != "":
         contents += f'[...File "{file_path}" truncated at {MAX_CHARS} characters]'
     
     return contents

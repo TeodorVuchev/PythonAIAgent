@@ -5,6 +5,7 @@ import argparse
 from prompts import system_prompt
 from call_function import available_functions, call_function
 import json
+import sys
 
 def main():
     # Creates Call Arguments
@@ -30,14 +31,18 @@ def main():
     # Establishing Client Connection
     client = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=api_key)
 
-    # Asking ChatBot based on Call Argument
-    chatbot_request(client, messages, args)
+    for i in range(20):
+        # Asking ChatBot based on Call Argument
+        if chatbot_request(client, messages, args):
+            return
 
+    print("The maximum iteration loops for the Agent have been reached without a final solution. Exiting Program.")
+    sys.exit(1)
 
 
 
 # Logic Around the API call towards our ChatBot
-def chatbot_request(client: OpenAI, messages: list[dict[str,str]], args: argparse.Namespace) -> None:
+def chatbot_request(client: OpenAI, messages: list[dict[str,str]], args: argparse.Namespace) -> bool:
     # Making a request towards any free model
     response = client.chat.completions.create(
         model="openrouter/free",
@@ -49,13 +54,20 @@ def chatbot_request(client: OpenAI, messages: list[dict[str,str]], args: argpars
         raise RuntimeError("The Client request has returned no response data, possible API failure")
 
     message = response.choices[0].message
+    messages.append(message)
+
     if message.tool_calls:
         for tool_call in message.tool_calls:
-            call_function(tool_call, args.verbose)
-            function_args = json.loads(tool_call.function.arguments or "{}")
-            print(f"Calling function: {tool_call.function.name}({function_args})")
+
+            result_message = call_function(tool_call, args.verbose)
+            messages.append(result_message)
+            if not result_message['content']:
+                raise Exception("Agent response was empty, something went wrong!")
+            if args.verbose:
+                print(f"-> {result_message['content']}")
+        return False
     else:
         print(message.content)
-
+        return True
 if __name__ == "__main__":
     main()
