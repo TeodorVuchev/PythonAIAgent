@@ -1,5 +1,27 @@
 import os
 
+schema_write_file = {
+    "type": "function",
+    "function": {
+        "name": "write_file",
+        "description": "Takes a file path and a content string, locates the file in question within the working directory and writes the content string to the file",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "file_path": {
+                    "type": "string",
+                    "description": "File path to write to, relative to the working directory (default is the working directory itself)",
+                },
+                "content":{
+                     "type": "string",
+                     "description": "The content to be written inside the designated file by file_path"
+                }
+            },
+            "required": ["file_path","content"],
+        },
+    },
+}
+
 def write_file(working_directory: str, file_path: str, content: str) -> str:
     try:
         full_working_dir_path: str = os.path.abspath(working_directory)

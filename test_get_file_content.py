@@ -14,4 +14,5 @@ def test_execution(content:str, error: bool):
         print(f"lorem.txt length: {len(content)}")
         print(f"lorem.txt truncated: {'truncated' in content}")
 
-main()
+if __name__ == "__main__":
+    main()

@@ -8,4 +8,5 @@ def main():
     print(write_file("calculator", "/tmp/temp.txt", "this should not be allowed"))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -2,8 +2,9 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 import argparse
-from functions.get_files_info import get_files_info
-
+from prompts import system_prompt
+from call_function import available_functions, call_function
+import json
 
 def main():
     # Creates Call Arguments
@@ -14,8 +15,11 @@ def main():
 
     # Creating List of Request Messages For our ChatBot
     messages: list[dict[str,str]] = [
+        {"role":"system", "content": system_prompt},
         {"role":"user", "content": args.user_prompt},
     ]
+
+  
 
     #Reading from file the OpenRouter API Key
     load_dotenv()
@@ -38,16 +42,20 @@ def chatbot_request(client: OpenAI, messages: list[dict[str,str]], args: argpars
     response = client.chat.completions.create(
         model="openrouter/free",
         messages=messages,
+        tools=available_functions,
     )
 
-    # Utilizing the response data
     if response.usage is None:
         raise RuntimeError("The Client request has returned no response data, possible API failure")
-    if args.verbose:
-        print("User prompt: {args.user_prompt}")
-        print(f"Prompt tokens: {response.usage.prompt_tokens}")
-        print(f"Response tokens: {response.usage.completion_tokens}")
-    print(response.choices[0].message.content)
+
+    message = response.choices[0].message
+    if message.tool_calls:
+        for tool_call in message.tool_calls:
+            call_function(tool_call, args.verbose)
+            function_args = json.loads(tool_call.function.arguments or "{}")
+            print(f"Calling function: {tool_call.function.name}({function_args})")
+    else:
+        print(message.content)
 
 if __name__ == "__main__":
     main()

@@ -1,4 +1,20 @@
 import os
+schema_get_files_info = {
+    "type": "function",
+    "function": {
+        "name": "get_files_info",
+        "description": "Lists files in a specified directory relative to the working directory, providing file size and directory status",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "directory": {
+                    "type": "string",
+                    "description": "Directory path to list files from, relative to the working directory (default is the working directory itself)",
+                },
+            },
+        },
+    },
+}
 
 def get_files_info(working_directory: str, directory: str = ".") -> str:
     
@@ -31,5 +47,4 @@ def files_in_directory_info(full_dir: str, relative_dir: str) -> str:
         file_info: str = f"  - {file}: file_size={os.path.getsize(full_path)} bytes, is_dir={os.path.isdir(full_path)}\n"
         files_with_info += file_info
     return files_with_info
-
 
